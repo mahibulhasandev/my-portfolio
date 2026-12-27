@@ -17,6 +17,23 @@ A full-stack, database-driven personal developer portfolio and single-administra
 | Database | PostgreSQL (production / Neon via `DATABASE_URL`), SQLite fallback for local development |
 | Testing | pytest, pytest-django, Vitest, Testing Library, Playwright (Chromium) |
 
+## Quick Start (Hybrid: Docker PostgreSQL + Local App)
+
+Run PostgreSQL 16 in Docker, then run Django (`backend/.venv`) and React/Vite (`frontend/`) locally:
+
+```bash
+docker compose up -d
+```
+
+Set `DATABASE_URL` in `backend/.env`:
+
+```env
+DATABASE_URL=postgresql://portfolio_user:portfolio_dev_password@127.0.0.1:5432/portfolio_db
+DATABASE_SSL_REQUIRE=false
+```
+
+Then run the backend and frontend locally as shown below. See [docs/DOCKER.md](docs/DOCKER.md) for backups, `psql`, logs, and troubleshooting.
+
 ## Quick Start (Local Development)
 
 ### 1. Backend
@@ -65,6 +82,7 @@ For end-to-end Playwright testing, see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md
 ## Documentation
 
 - [Architecture Overview](docs/ARCHITECTURE.md)
+- [Docker Setup Guide](docs/DOCKER.md)
 - [Local Development & Testing Guide](docs/DEVELOPMENT.md)
 - [REST API Reference](docs/API.md)
 - [Admin CMS Guide](docs/ADMIN_GUIDE.md)
