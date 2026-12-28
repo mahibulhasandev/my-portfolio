@@ -26,14 +26,21 @@ export interface Profile {
   updated_at: string;
 }
 
-export type SkillCategory = 'backend' | 'frontend' | 'database' | 'devops' | 'tools' | 'other';
+export type SkillCategory =
+  | 'programming'
+  | 'backend'
+  | 'frontend'
+  | 'database'
+  | 'devops'
+  | 'tools'
+  | 'other';
 
 export interface Skill {
   id: number;
   name: string;
   category: SkillCategory;
   category_display: string;
-  proficiency: number;
+  proficiency: number | null;
   icon_name: string;
   display_order: number;
   is_featured: boolean;
@@ -85,8 +92,9 @@ export interface Education {
   institution: string;
   degree: string;
   field_of_study: string;
-  start_date: string;
+  start_date: string | null;
   end_date: string | null;
+  period_label: string;
   is_current: boolean;
   grade: string;
   description: string;
@@ -104,8 +112,9 @@ export interface Experience {
   experience_type: ExperienceType;
   experience_type_display: string;
   location: string;
-  start_date: string;
+  start_date: string | null;
   end_date: string | null;
+  period_label: string;
   is_current: boolean;
   description: string;
   display_order: number;

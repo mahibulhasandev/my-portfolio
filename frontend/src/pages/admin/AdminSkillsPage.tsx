@@ -13,6 +13,7 @@ import type { Skill, SkillCategory } from '@/types';
 const PAGE_SIZE = 10;
 
 const CATEGORIES: Array<{ value: SkillCategory; label: string }> = [
+  { value: 'programming', label: 'Programming' },
   { value: 'backend', label: 'Backend' },
   { value: 'frontend', label: 'Frontend' },
   { value: 'database', label: 'Database' },
@@ -35,7 +36,7 @@ export function AdminSkillsPage() {
   const [editing, setEditing] = useState<Skill | null>(null);
   const [name, setName] = useState('');
   const [category, setCategory] = useState<SkillCategory>('backend');
-  const [proficiency, setProficiency] = useState(80);
+  const [proficiency, setProficiency] = useState<string>('');
   const [displayOrder, setDisplayOrder] = useState(0);
   const [isFeatured, setIsFeatured] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -71,7 +72,7 @@ export function AdminSkillsPage() {
     setEditing(null);
     setName('');
     setCategory('backend');
-    setProficiency(80);
+    setProficiency('');
     setDisplayOrder(0);
     setIsFeatured(true);
     setFormOpen(true);
@@ -81,7 +82,7 @@ export function AdminSkillsPage() {
     setEditing(item);
     setName(item.name);
     setCategory(item.category);
-    setProficiency(item.proficiency);
+    setProficiency(item.proficiency === null ? '' : String(item.proficiency));
     setDisplayOrder(item.display_order);
     setIsFeatured(item.is_featured);
     setFormOpen(true);
@@ -90,7 +91,14 @@ export function AdminSkillsPage() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    const payload = { name, category, proficiency, display_order: displayOrder, is_featured: isFeatured };
+    const parsedProf = proficiency.trim() === '' ? null : Number(proficiency);
+    const payload = {
+      name,
+      category,
+      proficiency: parsedProf,
+      display_order: displayOrder,
+      is_featured: isFeatured,
+    };
     try {
       if (editing) {
         await adminApi.updateSkill(editing.id, payload);
@@ -205,14 +213,17 @@ export function AdminSkillsPage() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-sm text-slate-200">Proficiency ({proficiency}%)</label>
+              <label className="mb-1 block text-sm text-slate-200">
+                Proficiency % (optional)
+              </label>
               <input
-                type="range"
+                type="number"
                 min={1}
                 max={100}
                 value={proficiency}
-                onChange={(e) => setProficiency(Number(e.target.value))}
-                className="mt-2 w-full accent-[#2563EB]"
+                onChange={(e) => setProficiency(e.target.value)}
+                placeholder="Leave blank if unset"
+                className="w-full rounded-xl border border-[#1E2D4A] bg-[#0B1221] px-3.5 py-2 text-sm text-white"
               />
             </div>
             <div>
@@ -269,7 +280,9 @@ export function AdminSkillsPage() {
                 <tr key={item.id} className="hover:bg-[#162238]/60">
                   <td className="px-5 py-3.5 font-medium text-white">{item.name}</td>
                   <td className="px-4 py-3.5 text-slate-300">{item.category_display}</td>
-                  <td className="px-4 py-3.5 text-slate-300">{item.proficiency}%</td>
+                  <td className="px-4 py-3.5 text-slate-300">
+                    {item.proficiency === null ? '—' : `${item.proficiency}%`}
+                  </td>
                   <td className="px-4 py-3.5 text-slate-400">{item.display_order}</td>
                   <td className="px-5 py-3.5 text-right">
                     <div className="inline-flex gap-2">

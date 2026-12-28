@@ -62,8 +62,8 @@ class SkillSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["id", "category_display", "created_at", "updated_at"]
 
-    def validate_proficiency(self, value: int) -> int:
-        if not 1 <= value <= 100:
+    def validate_proficiency(self, value: int | None) -> int | None:
+        if value is not None and not 1 <= value <= 100:
             raise serializers.ValidationError("Proficiency must be between 1 and 100.")
         return value
 
@@ -78,6 +78,7 @@ class EducationSerializer(serializers.ModelSerializer):
             "field_of_study",
             "start_date",
             "end_date",
+            "period_label",
             "is_current",
             "grade",
             "description",
@@ -114,6 +115,7 @@ class ExperienceSerializer(serializers.ModelSerializer):
             "location",
             "start_date",
             "end_date",
+            "period_label",
             "is_current",
             "description",
             "display_order",

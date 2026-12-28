@@ -27,6 +27,7 @@ const EMPTY_EXP = {
   location: '',
   start_date: '',
   end_date: '',
+  period_label: '',
   is_current: false,
   description: '',
   display_order: 0,
@@ -87,8 +88,9 @@ export function AdminExperiencePage() {
       role: item.role,
       experience_type: item.experience_type,
       location: item.location,
-      start_date: item.start_date,
+      start_date: item.start_date ?? '',
       end_date: item.end_date ?? '',
+      period_label: item.period_label ?? '',
       is_current: item.is_current,
       description: item.description,
       display_order: item.display_order,
@@ -99,7 +101,11 @@ export function AdminExperiencePage() {
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    const payload = { ...form, end_date: form.is_current || !form.end_date ? null : form.end_date };
+    const payload = {
+      ...form,
+      start_date: form.start_date || null,
+      end_date: form.is_current || !form.end_date ? null : form.end_date,
+    };
     try {
       if (editing) {
         await adminApi.updateExperience(editing.id, payload);
@@ -207,11 +213,15 @@ export function AdminExperiencePage() {
               <input type="text" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} className="w-full rounded-xl border border-[#1E2D4A] bg-[#0B1221] px-3.5 py-2 text-sm text-white" />
             </div>
             <div>
-              <label className="mb-1 block text-sm text-slate-200">Start Date *</label>
-              <input type="date" required value={form.start_date} onChange={(e) => setForm({ ...form, start_date: e.target.value })} className="w-full rounded-xl border border-[#1E2D4A] bg-[#0B1221] px-3.5 py-2 text-sm text-white" />
+              <label className="mb-1 block text-sm text-slate-200">Duration / Period Label</label>
+              <input type="text" value={form.period_label} onChange={(e) => setForm({ ...form, period_label: e.target.value })} placeholder="e.g. 3 Months • Completed" className="w-full rounded-xl border border-[#1E2D4A] bg-[#0B1221] px-3.5 py-2 text-sm text-white" />
             </div>
             <div>
-              <label className="mb-1 block text-sm text-slate-200">End Date</label>
+              <label className="mb-1 block text-sm text-slate-200">Start Date (optional)</label>
+              <input type="date" value={form.start_date} onChange={(e) => setForm({ ...form, start_date: e.target.value })} className="w-full rounded-xl border border-[#1E2D4A] bg-[#0B1221] px-3.5 py-2 text-sm text-white" />
+            </div>
+            <div>
+              <label className="mb-1 block text-sm text-slate-200">End Date (optional)</label>
               <input type="date" disabled={form.is_current} value={form.end_date} onChange={(e) => setForm({ ...form, end_date: e.target.value })} className="w-full rounded-xl border border-[#1E2D4A] bg-[#0B1221] px-3.5 py-2 text-sm text-white disabled:opacity-40" />
             </div>
           </div>
@@ -246,7 +256,12 @@ export function AdminExperiencePage() {
                 </h3>
                 <p className="text-sm text-slate-300">{item.organization}</p>
                 <p className="mt-1 text-xs text-slate-400">
-                  {formatMonthYear(item.start_date)} — {item.is_current ? 'Present' : formatMonthYear(item.end_date)}
+                  {item.period_label ||
+                    (item.start_date
+                      ? `${formatMonthYear(item.start_date)} — ${
+                          item.is_current ? 'Present' : formatMonthYear(item.end_date)
+                        }`
+                      : '')}
                 </p>
               </div>
               <div className="flex items-center gap-2">

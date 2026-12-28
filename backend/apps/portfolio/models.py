@@ -48,6 +48,7 @@ class Profile(TimeStampedModel):
 
 class Skill(TimeStampedModel):
     class Category(models.TextChoices):
+        PROGRAMMING = "programming", "Programming"
         BACKEND = "backend", "Backend"
         FRONTEND = "frontend", "Frontend"
         DATABASE = "database", "Database"
@@ -63,7 +64,9 @@ class Skill(TimeStampedModel):
         db_index=True,
     )
     proficiency = models.PositiveSmallIntegerField(
-        default=80,
+        null=True,
+        blank=True,
+        default=None,
         validators=[MinValueValidator(1), MaxValueValidator(100)],
     )
     icon_name = models.CharField(max_length=60, blank=True)
@@ -81,18 +84,19 @@ class Skill(TimeStampedModel):
 
 
 class Education(TimeStampedModel):
-    institution = models.CharField(max_length=200)
+    institution = models.CharField(max_length=200, blank=True)
     degree = models.CharField(max_length=200)
     field_of_study = models.CharField(max_length=200, blank=True)
-    start_date = models.DateField()
+    start_date = models.DateField(null=True, blank=True)
     end_date = models.DateField(null=True, blank=True)
+    period_label = models.CharField(max_length=100, blank=True)
     is_current = models.BooleanField(default=False)
     grade = models.CharField(max_length=80, blank=True)
     description = models.TextField(blank=True)
     display_order = models.PositiveIntegerField(default=0, db_index=True)
 
     class Meta:
-        ordering = ["display_order", "-start_date"]
+        ordering = ["display_order", "-start_date", "-created_at"]
         verbose_name_plural = "Education"
 
     def __str__(self) -> str:
@@ -116,14 +120,15 @@ class Experience(TimeStampedModel):
         db_index=True,
     )
     location = models.CharField(max_length=150, blank=True)
-    start_date = models.DateField()
+    start_date = models.DateField(null=True, blank=True)
     end_date = models.DateField(null=True, blank=True)
+    period_label = models.CharField(max_length=100, blank=True)
     is_current = models.BooleanField(default=False)
     description = models.TextField(blank=True)
     display_order = models.PositiveIntegerField(default=0, db_index=True)
 
     class Meta:
-        ordering = ["display_order", "-start_date"]
+        ordering = ["display_order", "-start_date", "-created_at"]
 
     def __str__(self) -> str:
         return f"{self.role} — {self.organization}"

@@ -36,29 +36,48 @@ export function SkillsSection({ skills }: { skills: Skill[] }) {
             </span>
             <h3 className="text-base font-semibold text-white">{group.label}</h3>
           </div>
-          <ul className="space-y-3.5">
-            {group.items.map((skill) => (
-              <li key={skill.id}>
-                <div className="mb-1 flex items-center justify-between text-sm">
-                  <span className="font-medium text-slate-200">{skill.name}</span>
-                  <span className="text-xs text-slate-400">{skill.proficiency}%</span>
-                </div>
-                <div
-                  className="h-2 w-full overflow-hidden rounded-full bg-[#0B1221]"
-                  role="progressbar"
-                  aria-label={`${skill.name} proficiency`}
-                  aria-valuenow={skill.proficiency}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
+          {group.items.every((s) => s.proficiency === null) ? (
+            <ul className="flex flex-wrap gap-2">
+              {group.items.map((skill) => (
+                <li
+                  key={skill.id}
+                  className="rounded-lg border border-[#1E2D4A] bg-[#0B1221] px-3 py-1.5 text-sm font-medium text-slate-200"
                 >
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#2563EB] to-[#60A5FA]"
-                    style={{ width: `${skill.proficiency}%` }}
-                  />
-                </div>
-              </li>
-            ))}
-          </ul>
+                  {skill.name}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <ul className="space-y-3.5">
+              {group.items.map((skill) =>
+                skill.proficiency === null ? (
+                  <li key={skill.id} className="text-sm font-medium text-slate-200">
+                    {skill.name}
+                  </li>
+                ) : (
+                  <li key={skill.id}>
+                    <div className="mb-1 flex items-center justify-between text-sm">
+                      <span className="font-medium text-slate-200">{skill.name}</span>
+                      <span className="text-xs text-slate-400">{skill.proficiency}%</span>
+                    </div>
+                    <div
+                      className="h-2 w-full overflow-hidden rounded-full bg-[#0B1221]"
+                      role="progressbar"
+                      aria-label={`${skill.name} proficiency`}
+                      aria-valuenow={skill.proficiency}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                    >
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-[#2563EB] to-[#60A5FA]"
+                        style={{ width: `${skill.proficiency}%` }}
+                      />
+                    </div>
+                  </li>
+                ),
+              )}
+            </ul>
+          )}
         </div>
       ))}
     </div>
@@ -89,7 +108,9 @@ export function EducationSection({ items }: { items: Education[] }) {
               </span>
               <div>
                 <h3 className="text-lg font-semibold text-white">{edu.degree}</h3>
-                <p className="text-sm font-medium text-blue-300">{edu.institution}</p>
+                {edu.institution && (
+                  <p className="text-sm font-medium text-blue-300">{edu.institution}</p>
+                )}
                 {edu.field_of_study && (
                   <p className="mt-0.5 text-sm text-slate-400">{edu.field_of_study}</p>
                 )}
@@ -97,8 +118,12 @@ export function EducationSection({ items }: { items: Education[] }) {
             </div>
             <div className="text-xs font-medium text-slate-400 sm:text-right">
               <p>
-                {formatMonthYear(edu.start_date)} —{' '}
-                {edu.is_current ? 'Present' : formatMonthYear(edu.end_date) || 'Completed'}
+                {edu.period_label ||
+                  (edu.start_date
+                    ? `${formatMonthYear(edu.start_date)} — ${
+                        edu.is_current ? 'Present' : formatMonthYear(edu.end_date) || 'Completed'
+                      }`
+                    : '')}
               </p>
               {edu.grade && <p className="mt-1 text-slate-300">{edu.grade}</p>}
             </div>
@@ -150,8 +175,12 @@ export function ExperienceSection({ items }: { items: Experience[] }) {
               </div>
             </div>
             <p className="text-xs font-medium text-slate-400">
-              {formatMonthYear(exp.start_date)} —{' '}
-              {exp.is_current ? 'Present' : formatMonthYear(exp.end_date) || 'Completed'}
+              {exp.period_label ||
+                (exp.start_date
+                  ? `${formatMonthYear(exp.start_date)} — ${
+                      exp.is_current ? 'Present' : formatMonthYear(exp.end_date) || 'Completed'
+                    }`
+                  : '')}
             </p>
           </div>
           {exp.description && (
